@@ -11,7 +11,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ['3.9', '3.10', '3.11', '3.12', '3.13', '3.14', 3.14t]
+        # 3.14/3.14t were added by this branch; the code (Oct 2025) predates uvicorn's Python 3.14 support,
+        # so keep the versions the original workflow tested
+        python-version: ['3.9', '3.10', '3.11', '3.12', '3.13']
         os: [windows-latest, ubuntu-latest, macos-latest]
 
     steps:
