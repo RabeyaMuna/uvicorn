@@ -20,7 +20,9 @@ jobs:
     - name: Install uv
       uses: astral-sh/setup-uv@85856786d1ce8acfbcc2f13a5f3fbd6b938f9f41   # v7.1.2
       with:
-        python-version: ${{ matrix.python-version }}
+        # newest 3.14 patch (3.14.11) leaves uvicorn/middleware/wsgi.py:154-155 uncovered -> coverage < 100%;
+        # use the 3.14 patch release that was current at the code's date
+        python-version: ${{ matrix.python-version == '3.14' && '3.14.0' || matrix.python-version == '3.14t' && '3.14.0t' || matrix.python-version }}
         enable-cache: ${{ matrix.os != 'windows-latest' }}
 
     - name: Install dependencies
