@@ -5,8 +5,14 @@ on: push
 jobs:
   tests:
     name: Python ${{ matrix.python-version }} ${{ matrix.os }}
-    runs-on: ${{ matrix.os }}
+    # the runner images that windows-/ubuntu-/macos-latest pointed to at the code's date
+    runs-on: ${{ fromJSON('{"windows-latest":"windows-2025","ubuntu-latest":"ubuntu-24.04","macos-latest":"macos-15"}')[matrix.os] }}
     timeout-minutes: 10
+    env:
+      # write every coverage data file next to the project, not into the working directory of the process:
+      # child processes started while a reload test has changed into its temporary folder would otherwise
+      # drop .coverage.* files there, which the reloader then sees as a change
+      COVERAGE_FILE: ${{ github.workspace }}/.coverage
 
     strategy:
       fail-fast: false
@@ -20,9 +26,10 @@ jobs:
     - name: Install uv
       uses: astral-sh/setup-uv@85856786d1ce8acfbcc2f13a5f3fbd6b938f9f41   # v7.1.2
       with:
-        # newest 3.14 patch (3.14.11) leaves uvicorn/middleware/wsgi.py:154-155 uncovered -> coverage < 100%;
-        # use the 3.14 patch release that was current at the code's date
-        python-version: ${{ matrix.python-version == '3.14' && '3.14.0' || matrix.python-version == '3.14t' && '3.14.0t' || matrix.python-version }}
+        # uv release of the code's date: setup-uv otherwise installs today's uv, which also picks today's Python
+        # patch releases for python-version
+        version: '0.9.8'
+        python-version: ${{ matrix.python-version }}
         enable-cache: ${{ matrix.os != 'windows-latest' }}
 
     - name: Install dependencies
