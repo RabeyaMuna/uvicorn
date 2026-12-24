@@ -8,11 +8,6 @@ jobs:
     # the runner images that windows-/ubuntu-/macos-latest pointed to at the code's date
     runs-on: ${{ fromJSON('{"windows-latest":"windows-2025","ubuntu-latest":"ubuntu-24.04","macos-latest":"macos-15"}')[matrix.os] }}
     timeout-minutes: 10
-    env:
-      # write every coverage data file next to the project, not into the working directory of the process:
-      # child processes started while a reload test has changed into its temporary folder would otherwise
-      # drop .coverage.* files there, which the reloader then sees as a change
-      COVERAGE_FILE: ${{ github.workspace }}/.coverage
 
     strategy:
       fail-fast: false
